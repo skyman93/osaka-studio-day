@@ -52,9 +52,9 @@
 <section id="guide" class="box guide"><div class="row"><div><div class="eyebrow">THEATER GUIDE</div><h2>유니버설 몬스터 라이브 록큰롤 쇼</h2></div><button class="secondary" id="mapbtn">체험 좌석도 열기</button></div><div id="facts"></div></section></main>
 <footer class="foot">STUDIO DAY &nbsp;·&nbsp; 오사카 관람 시뮬레이션 &nbsp;·&nbsp; 비공식 팬 프로젝트</footer>
 <dialog class="dialog" id="dialog"><div class="dialoghead"><h2 id="dialogTitle"></h2><button class="close" aria-label="닫기" id="closeDialog">×</button></div>
-<section id="mapPanel"><p class="small">체험용 추정 배치 · A–J열 180석. 빈자리를 눌러 시야를 확인하세요. 짙은색은 체험 관객이 앉은 자리입니다.</p><div class="screenline">STAGE</div><div class="mapwrap"><div id="seatmap" class="seatmap"></div></div><div class="controls"><button id="clearcompare">비교 비우기</button></div><div class="compare" id="compare"></div></section>
+<section id="mapPanel"><p class="small">체험용 추정 배치 · A–J열 180석. 빈자리를 눌러 시야를 확인하세요. 두 자리에서 각각 비교에 담기를 누르면 시야를 나란히 볼 수 있습니다. 짙은색은 체험 관객이 앉은 자리입니다.</p><div class="screenline">STAGE</div><div class="mapwrap"><div id="seatmap" class="seatmap"></div></div><div class="controls"><button id="clearcompare">비교 비우기</button></div><div class="compare" id="compare"></div></section>
 <section id="hallPanel"><div class="controls"><label>렌더러 <select id="backend"><option value="auto">자동 (WebGPU 우선)</option><option value="webgl">WebGL</option><option value="webgpu">WebGPU</option></select></label><button id="backmap">좌석 지도</button><button id="sit">앉기 (E)</button><button id="stand">일어나기</button><button id="pin">비교에 담기</button><button id="choose">이 자리로 입장</button></div>
-<div id="stage"></div><p id="hallStatus" role="status"></p><p class="metrics" id="metrics"></p><div class="controls"><label for="upload">파일 올리기</label><input class="sr" id="upload" type="file" accept="image/*,video/*"><button id="mute">소리 켜기·끄기</button><button id="restore">원래 화면</button><div class="touchpad" aria-label="걷기"><button data-key="w" aria-label="앞">↑</button><button data-key="a" aria-label="왼쪽">←</button><button data-key="s" aria-label="뒤">↓</button><button data-key="d" aria-label="오른쪽">→</button></div></div><p class="small">W·A·S·D 걷기 · Shift 달리기 · 드래그로 둘러보기 · 스크린에 이미지나 영상 놓기</p></section></dialog>
+<div id="stage"></div><p id="hallStatus" role="status"></p><p class="metrics" id="metrics"></p><p class="small">착석 후 체험용 록 공연 애니메이션이 시작됩니다. 시야 수치는 스크린 중심을 바라본 자세 기준이며, 가림 비율은 보이는 스크린 중 앞사람 머리가 가리는 면적입니다.</p><div class="controls"><label for="upload">파일 올리기</label><input class="sr" id="upload" type="file" accept="image/*,video/*"><button id="mute">소리 켜기·끄기</button><button id="restore">원래 화면</button><div class="touchpad" aria-label="걷기"><button data-key="w" aria-label="앞">↑</button><button data-key="a" aria-label="왼쪽">←</button><button data-key="s" aria-label="뒤">↓</button><button data-key="d" aria-label="오른쪽">→</button></div></div><p class="small">W·A·S·D 걷기 · Shift 달리기 · 드래그로 둘러보기 · 스크린에 이미지나 영상 놓기</p></section></dialog>
 <script type="module">
 (() => {
 "use strict";
@@ -95,15 +95,29 @@ function cloth(carpet){
 }
 function projection(t){
   const c=screenSource,ctx=c.getContext("2d"),w=c.width,h=c.height;
-  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#072037");sky.addColorStop(.57,"#477a86");sky.addColorStop(.77,"#f6b575");sky.addColorStop(1,"#102538");
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  const sunX=w*.73+Math.sin(t*.025)*w*.03,sy=h*.59;const halo=ctx.createRadialGradient(sunX,sy,0,sunX,sy,h*.25);
-  halo.addColorStop(0,"#ffedbb");halo.addColorStop(.22,"#fbe4a3");halo.addColorStop(1,"rgba(255,167,92,0)");ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
-  for(let i=0;i<80;i++){const bw=8+((i*431)%18),bh=12+((i*i*31)%73),x=i*14;
-    ctx.fillStyle=i%3===0?"#24475a":"#345465";ctx.fillRect(x,h*.8-bh,bw,bh);}
-  ctx.beginPath();ctx.fillStyle="#163444";ctx.moveTo(0,h*.79);for(let i=0;i<=w;i+=12)ctx.lineTo(i,h*.79+Math.sin(i*.044)*4);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
-  ctx.strokeStyle="rgba(238,194,141,.34)";ctx.lineWidth=2;
-  for(let i=0;i<24;i++){let y=h*.81+i*3.1,x=sunX+Math.sin(i*31+t*.4)*i*2;ctx.beginPath();ctx.moveTo(x-i*1.2,y);ctx.lineTo(x+i*1.8,y);ctx.stroke();}
+  const pulse=(1+Math.sin(t*5.1))*.5;
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#120c31");sky.addColorStop(.66,"#392347");sky.addColorStop(1,"#090d19");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  const beams=["94,111,240","211,90,166","80,223,182","250,171,112"];
+  for(let i=0;i<8;i++){const sx=w*(i+.45)/8,dx=sx+w*.19*Math.sin(.52*t+i*1.7),y=h*.84;
+   const cone=ctx.createLinearGradient(sx,0,dx,y);cone.addColorStop(0,"rgba("+beams[i%4]+",.55)");cone.addColorStop(1,"rgba("+beams[i%4]+",0)");ctx.fillStyle=cone;
+   ctx.beginPath();ctx.moveTo(sx-3,0);ctx.lineTo(sx+3,0);ctx.lineTo(dx+65,y);ctx.lineTo(dx-65,y);ctx.fill();
+   const lx=sx,ly=h*.035,halo=ctx.createRadialGradient(lx,ly,1,lx,ly,40);halo.addColorStop(0,"#fff9e7");halo.addColorStop(.12,"rgba("+beams[i%4]+",.93)");halo.addColorStop(1,"rgba("+beams[i%4]+",0)");ctx.fillStyle=halo;ctx.fillRect(lx-40,0,80,69);}
+  const moon=ctx.createRadialGradient(w*.50,h*.32,4,w*.50,h*.32,h*.24);moon.addColorStop(0,"#f8f2cf");moon.addColorStop(.37,"#bab6dc");moon.addColorStop(.40,"#aaa1c7");moon.addColorStop(.42,"rgba(137,114,187,.15)");moon.addColorStop(1,"rgba(117,109,168,0)");ctx.fillStyle=moon;ctx.fillRect(w*.34,h*.05,w*.32,h*.55);
+  ctx.fillStyle="#171629";
+  for(let i=0;i<40;i++){const x=w*i/39,y=h*(.67+.04*Math.sin(i*1.4)),width=7+(i*7)%13,ht=12+(i*13)%39;ctx.beginPath();ctx.roundRect(x-width/2,y-ht,width,ht+15,[width*.5,width*.5,0,0]);ctx.fill();
+    if(i%4===0){ctx.fillRect(x-2,y-ht-14,4,15);ctx.fillRect(x-6,y-ht-10,12,3);}}
+  ctx.fillStyle="#101321";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=w;i+=8)ctx.lineTo(i,h*(.69+.02*Math.sin(i*.023)));ctx.lineTo(w,h);ctx.fill();
+  const line=(x1,y1,x2,y2,color,lw)=>{ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+  const oval=(x,y,rx,ry,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fill();};
+  const base=h*.83,mid=w*.52;
+  ctx.fillStyle="#28253a";ctx.fillRect(w*.26,base+2,w*.5,6);
+  oval(mid,base-24,36,33,"#a7789c");oval(mid,base-24,32,29,"#201c31");oval(mid,base-24,22,22,"#302640");
+  for(let i of [-1,1]){line(mid+i*57,base-5,mid+i*57,base-72,"#927389",3);oval(mid+i*57,base-72+Math.sin(t*7+i)*2,25,4,"#c99887");oval(mid+i*31,base-50,19,12,"#795672");line(mid+i*40,base-37,mid+i*46,base-2,"#826c83",3);}
+  oval(mid,base-89+pulse*2,9,11,"#151427");line(mid,base-76,mid,base-60,"#19182b",14);
+  for(let i of [-1,1]){line(mid+i*4,base-74,mid+i*25,base-77+i*pulse*5,"#171527",6);line(mid+i*25,base-77+i*pulse*5,mid+i*40,base-88+i*pulse*15,"#c3a6ab",2);}
+  const x=w*.34,rock=Math.sin(t*2.55)*3;oval(x+rock,base-91,10,13,"#151326");line(x+rock,base-75,x+4,base-38,"#191729",20);line(x+2,base-39,x-10,base,"#171526",10);line(x+5,base-37,x+19,base,"#171526",10);
+  oval(x+9,base-48,14,18,"#765473");line(x+15,base-55,x+47,base-84,"#a78991",5);line(x+1,base-72,x+12,base-51+pulse*3,"#232032",7);line(x+6,base-70,x+34,base-73,"#292339",6);
+  const foot=ctx.createLinearGradient(0,base,0,h);foot.addColorStop(0,"rgba(151,94,142,.43)");foot.addColorStop(1,"rgba(28,24,46,0)");ctx.fillStyle=foot;ctx.fillRect(0,base+9,w,h-base);
 }
 async function libs(){
  if(!loading)loading=Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js"),import("https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/+esm")]).then(async ([three,rap])=>{T=three;R=rap.default||rap;await R.init();}).catch(e=>{loading=null;throw e;});await loading;
@@ -113,16 +127,18 @@ function build(){
  scene=new T.Scene();scene.background=new T.Color(0x0d131c);scene.fog=new T.FogExp2(0x101620,.015);
  cam=new T.PerspectiveCamera(fov,1,.04,90);cam.rotation.order="YXZ";
  world=new R.World({x:0,y:-9.81,z:0});
- controller=world.createCharacterController(.012);controller.setUp({x:0,y:1,z:0});controller.enableAutostep(.14,.04,true);controller.enableSnapToGround(.22);
+ controller=world.createCharacterController(.012);controller.setUp({x:0,y:1,z:0});controller.enableAutostep(.14,.04,true);controller.enableSnapToGround(.22);controller.setMaxSlopeClimbAngle(Math.PI*.32);controller.setMinSlopeSlideAngle(Math.PI*.35);
  body=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(-8.55,height(9)+.86,MAX_Z-.45));
  capsule=world.createCollider(R.ColliderDesc.capsule(.61,.16),body);
  const cube=new T.BoxGeometry(1,1,1),std=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.88,...extra});
  const carpet=std(0x604145,{map:cloth(true)}),wall=std(0x29353c),dark=std(0x14191d),gold=new T.MeshBasicMaterial({color:0xffbf70});
  function box(x,y,z,w,h,d,mat){const o=new T.Mesh(cube,mat);o.position.set(x,y,z);o.scale.set(w,h,d);scene.add(o);return o;}
- function floor(z1,z2,y){const cy=(y-1)/2;box(0,cy,(z1+z2)/2,18.8,y+1,z2-z1,carpet);fixed(0,cy,(z1+z2)/2,18.8,y+1,z2-z1);}
+ function floor(z1,z2,y,collision=true){const cy=(y-1)/2;box(0,cy,(z1+z2)/2,18.8,y+1,z2-z1,carpet);if(collision)fixed(0,cy,(z1+z2)/2,18.8,y+1,z2-z1);}
  let start=-.4,prev=0;
  for(let r=1;r<10;r++){const at=firstZ+(r-.5)*pitch;floor(start,at,prev);for(let j=0;j<3;j++){const y=prev+(height(r)-prev)*(j+1)/3;
-    floor(at+.15*j,at+.15*(j+1),y);for(const ax of aisles)box(ax,y+.006,at+.15*j+.02,.38,.009,.022,gold);}
+    floor(at+.15*j,at+.15*(j+1),y,false);for(const ax of aisles)box(ax,y+.006,at+.15*j+.02,.38,.009,.022,gold);}
+    // A non-stepped collision surface under the three modeled treads lets the capsule climb smoothly.
+    const hull=[];for(const x of [-9.4,9.4])hull.push(x,-1,at,x,prev,at,x,-1,at+.45,x,height(r),at+.45);world.createCollider(R.ColliderDesc.convexHull(new Float32Array(hull)));
     start=at+.45;prev=height(r);}
  floor(start,MAX_Z+.6,height(9));
  for(const side of [-1,1]){box(side*9.49,5,10,.2,10,25,wall);fixed(side*9.49,5,10,.2,10,25);
@@ -160,17 +176,17 @@ function beginWalk(){route=[];selected=null;pose="walk";nearest=null;yaw=0;tilt=
 function setRoute(s){const p=body.translation(),ax=aisles.reduce((a,b)=>Math.abs(b-s.x)<Math.abs(a-s.x)?b:a),z=s.z-.52;
  route=[{x:ax,z:p.z},{x:ax,z},{x:s.x,z}];goal=s;pose="admit";status(s.id+" 좌석으로 자동 이동 중");}
 function stand(){if(pose!=="seated"||!selected)return;const s=selected;pose="walk";selected=null;relocate(s.x,s.z-.52);status(s.id+" 앞 · W A S D 이동");}
-function closest(){const p=body.translation();let min=.85,found=null;for(const s of seats){if(occupied.has(s.id)||p.z>s.z+.02)continue;const d=Math.hypot(s.x-p.x,s.z-.48-p.z);if(d<min){min=d;found=s;}}return found;}
+function closest(){const p=body.translation();let min=.58,found=null;for(const s of seats){if(occupied.has(s.id)||p.z>s.z+.02)continue;const d=Math.hypot(s.x-p.x,s.z-.48-p.z);if(d<min){min=d;found=s;}}return found;}
 function sit(){if(!running||pose==="seated")return;const s=closest();if(s)seated(s);else status("빈 좌석 앞 통로로 이동하세요.");}
 function walk(dt){
  const p=body.translation();let dx=0,dz=0;
  if(route.length){const q=route[0],len=Math.hypot(q.x-p.x,q.z-p.z);
-  if(len<.06){route.shift();if(!route.length){seated(goal);return;}return;}
+  if(len<.06){route.shift();if(!route.length){seated(goal);return;}status(route.length===2?goal.id+" 안내 · 통로를 따라 "+ROWS[goal.r]+"열로 이동":goal.id+" 안내 · 열 안쪽 좌석 앞으로 이동");return;}
   const step=Math.min(len,dt*3.7);dx=(q.x-p.x)*step/len;dz=(q.z-p.z)*step/len;
   const dir=Math.atan2(-dx,-dz),delta=Math.atan2(Math.sin(dir-yaw),Math.cos(dir-yaw));yaw+=delta*Math.min(1,dt*6);tilt=.02;orient();
  }else{const lateral=Number(down.has("KeyD"))-Number(down.has("KeyA")),forward=Number(down.has("KeyW"))-Number(down.has("KeyS")),norm=Math.max(1,Math.hypot(lateral,forward)),v=dt*(down.has("ShiftLeft")||down.has("ShiftRight")?4.4:2.4)/norm;
  dx=(lateral*Math.cos(yaw)-forward*Math.sin(yaw))*v;dz=(-lateral*Math.sin(yaw)-forward*Math.cos(yaw))*v;}
- controller.computeColliderMovement(capsule,{x:dx,y:-.06,z:dz});const d=controller.computedMovement();body.setNextKinematicTranslation({x:p.x+d.x,y:p.y+d.y,z:p.z+d.z});world.step();
+ controller.computeColliderMovement(capsule,{x:dx,y:controller.computedGrounded()?-.003:-.055,z:dz});const d=controller.computedMovement();body.setNextKinematicTranslation({x:p.x+d.x,y:p.y+d.y,z:p.z+d.z});world.step();
  const b=body.translation();cam.position.set(b.x,b.y+.81,b.z);
  if(!route.length){const n=closest();if(n!==nearest){nearest=n;status(n?n.id+" 빈 좌석 · E 또는 앉기":"W A S D 이동 · 드래그로 둘러보기");}}
 }
@@ -235,6 +251,8 @@ function capture(){if(!running)return "";ren.render(scene,cam);return ren.domEle
 window.hall={open,close,stand,sit,media,mute,reset,metrics,capture,move:key,info:()=>({backend,seat:selected?.id||null,mode:pose,x:body?.translation().x,z:body?.translation().z,near:nearest?.id||null,muted,notice})};
 })();
 
+
+
 </script><script>
 'use strict';
 const DATA={"checkedOn": "2026-12-06", "timeZone": "Asia/Tokyo", "scheduleUpdatedOn": "2026-11-30", "scheduleSource": "https://www.usj.co.jp/web/ja/jp/attractions/show-and-attraction-schedule", "ticketSource": "https://www.usj.co.jp/web/ja/jp/tickets/lineup", "showDates": {"2026-12-06": {"위키드": ["10:25", "11:30", "13:05", "15:45", "16:45"], "워터월드": "운휴", "유니버설 몬스터 라이브 록큰롤 쇼": ["11:15", "13:00", "14:45", "16:30", "18:15", "20:00"]}}, "individualSeatInventory": null, "passAvailability": {"quantity": null, "sameDayAdmission": "판매 중", "date": "2026-12-06", "asOf": "2026-12-06T11:09:00+09:00", "source": "https://parkinfo-pc.usj.co.jp/schedule/realtime/realtime_index2.html"}, "parkHours": {"2026-12-06": ["09:00", "21:00"], "2026-12-07": ["09:00", "20:30"], "2026-12-08": ["09:00", "20:30"], "2026-12-09": ["09:00", "21:00"], "2026-12-10": ["09:00", "21:00"], "2026-12-11": ["09:00", "19:00"]}, "operatingWindows": {"2026-12-06": {"싱 온 투어": ["11:30", "17:45"]}}, "operatingWindowSource": "https://www.usj.co.jp/web/ja/jp/attractions/show-and-attraction-schedule#operatingHours", "mainShow": {"capacity": 902, "wheelchairSpaces": 5, "name": "유니버설 몬스터 라이브 록큰롤 쇼", "area": "할리우드", "minutesApprox": 30, "source": "https://www.usj.co.jp/web/ko/kr/attractions/universal-monster-live-rock-and-roll-show"}, "calendarSource": "https://www.usj.co.jp/web/ja/jp/park-guide/schedule/park-hour2"};
@@ -255,7 +273,7 @@ function details(rows){return rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</d
 function summary(){ $('summary').innerHTML=details([['입장권','1데이 스튜디오 패스'],['방문일',day],['공연 회차',time?time+' JST':'선택 전'],['방문 인원',count()+'명']]);$('total').textContent=yen(sum());}
 function times(){return slots().map(t=>'<option '+(expired(day,t)?'disabled ':'')+(t===time?'selected ':'')+'value="'+t+'">'+t+(expired(day,t)?' · 종료':'')+'</option>').join('');}
 function show(){summary();document.querySelectorAll('.tabs li').forEach((e,i)=>{e.classList.toggle('on',i===Math.min(2,step));if(i===Math.min(2,step))e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
- if(step===0){form.innerHTML='<div class="product"><span class="ticketIcon">1D</span><div><span class="badge">STUDIO PASS</span><h3>1데이 스튜디오 패스</h3><p>지정한 하루 동안 파크 입장과 어트랙션 이용</p></div><span class="radio"></span></div><div class="subtitle"><label for="date">방문 날짜</label></div><select class="datefield" id="date">'+days.map(d=>'<option '+(d===day?'selected':'')+'>'+d+'</option>').join('')+'</select><div class="subtitle"><label for="showtime">'+title+'</label></div><select class="datefield" id="showtime">'+times()+'</select><p class="source">'+(archived?'확인 당시의 시간표로 체험합니다. ':'')+'일본 현지 시각 · 회차는 방문 계획용입니다. 12월 6일 11:09 기준 당일 입장권 판매 중. 잔여 수량과 공연장 개별 좌석 현황은 미공개입니다.</p><div class="bottom"><a href="'+DATA.ticketSource+'" target="_blank" rel="noopener">USJ 공식 티켓 안내 ↗</a><button class="primary navy" id="next" '+(!time?'disabled':'')+'>인원 선택</button></div>';
+ if(step===0){form.innerHTML='<div class="product"><span class="ticketIcon">1D</span><div><span class="badge">STUDIO PASS</span><h3>1데이 스튜디오 패스</h3><p>지정한 하루 동안 파크 입장과 어트랙션 이용</p></div><span class="radio"></span></div><div class="subtitle"><label for="date">방문 날짜</label></div><select class="datefield" id="date">'+days.map(d=>'<option '+(d===day?'selected':'')+'>'+d+'</option>').join('')+'</select><div class="subtitle"><label for="showtime">'+title+'</label></div><select class="datefield" id="showtime">'+times()+'</select><p class="source">'+(archived?'확인 당시의 시간표로 체험합니다. ':'')+'일본 현지 시각 · 회차는 방문 계획용입니다. 12월 6일 11:09 기준 당일 입장권 판매 중. 잔여 수량과 공연장 개별 좌석 현황은 미확인입니다.</p><div class="bottom"><a href="'+DATA.ticketSource+'" target="_blank" rel="noopener">USJ 공식 티켓 안내 ↗</a><button class="primary navy" id="next" '+(!time?'disabled':'')+'>인원 선택</button></div>';
  $('date').onchange=e=>{day=e.target.value;pickTime();pins=[];show();};$('showtime').onchange=e=>{time=e.target.value;pins=[];summary();};$('next').onclick=()=>{step=1;show();};
  }else if(step===1){form.innerHTML='<h3>누구와 함께 가시나요?</h3><p class="small">1인 기준 예시 요금 · 만 3세 이하 무료</p>'+labels.map((name,i)=>'<div class="guest"><div><b>'+name+'</b><small>'+ages[i]+' · '+yen(prices[i])+'</small></div><div class="stepper"><button data-i="'+i+'" data-change="-1" aria-label="'+name+' 줄이기" '+(!guests[i]?'disabled':'')+'>−</button><b>'+guests[i]+'</b><button data-i="'+i+'" data-change="1" aria-label="'+name+' 늘리기" '+(count()>=space()?'disabled':'')+'>+</button></div></div>').join('')+'<div class="bottom"><button class="secondary" id="prev">이전</button><button class="primary navy" id="next" '+(!count()?'disabled':'')+'>결제 내역 확인</button></div>';form.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>{guests[+b.dataset.i]+=Number(b.dataset.change);show();});$('prev').onclick=()=>{step=0;show();};$('next').onclick=()=>{step=2;show();};
  }else if(step===2){form.innerHTML='<h3>모의 결제</h3><dl class="details">'+details([['방문일',day],['공연 계획',time+' JST'],['인원',labels.map((v,i)=>v+' '+guests[i]).join(' · ')],['예시 결제 금액',yen(sum())]])+'</dl><p class="source">결제 정보를 입력하지 않고 체험용 모바일 티켓을 발급받습니다.</p><div class="bottom"><button class="secondary" id="prev">이전</button><button class="primary navy" id="pay">모의 결제하고 티켓 받기</button></div>';$('prev').onclick=()=>{step=1;show();};$('pay').onclick=()=>{if(expired(day,time)){step=0;pickTime();show();return;}ticket={day,time,guests:[...guests],code:'SD-'+Math.random().toString(36).slice(2,8).toUpperCase()};try{localStorage.setItem('studioday-pass-v1',JSON.stringify(ticket));}catch{}step=3;show();};
